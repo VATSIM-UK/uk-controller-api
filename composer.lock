@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e819466733b752b58447de3896500556",
+    "content-hash": "e87e8152c6011cfa3bd2ffc256251da3",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5242,25 +5242,25 @@
         },
         {
             "name": "mjaschen/phpgeo",
-            "version": "6.0.4",
+            "version": "6.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mjaschen/phpgeo.git",
-                "reference": "b3ef05a4948d73f8a9f5e7e44899223850c8f49a"
+                "reference": "2ad586fdcecc33ab879268fc691f1802d8c1cb05"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mjaschen/phpgeo/zipball/b3ef05a4948d73f8a9f5e7e44899223850c8f49a",
-                "reference": "b3ef05a4948d73f8a9f5e7e44899223850c8f49a",
+                "url": "https://api.github.com/repos/mjaschen/phpgeo/zipball/2ad586fdcecc33ab879268fc691f1802d8c1cb05",
+                "reference": "2ad586fdcecc33ab879268fc691f1802d8c1cb05",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.2"
             },
             "require-dev": {
-                "phpstan/phpstan": "^2.0",
-                "phpunit/phpunit": "^11.0",
-                "squizlabs/php_codesniffer": "^3.7"
+                "phpstan/phpstan": "^2.3.6",
+                "phpunit/phpunit": "^11.5.58",
+                "squizlabs/php_codesniffer": "^4.0.4"
             },
             "type": "library",
             "autoload": {
@@ -5309,7 +5309,7 @@
                 "docs": "https://phpgeo.marcusjaschen.de/Installation.html",
                 "email": "mjaschen@gmail.com",
                 "issues": "https://github.com/mjaschen/phpgeo/issues",
-                "source": "https://github.com/mjaschen/phpgeo/tree/6.0.4"
+                "source": "https://github.com/mjaschen/phpgeo/tree/6.0.5"
             },
             "funding": [
                 {
@@ -5321,8 +5321,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-08-06T05:32:13+00:00",
-            "published-time": "2026-08-06T05:32:37+00:00"
+            "time": "2026-11-27T09:15:31+00:00",
+            "published-time": "2026-11-27T09:17:42+00:00"
         },
         {
             "name": "monolog/monolog",
