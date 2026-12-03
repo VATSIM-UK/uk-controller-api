@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be2548bec62b059e310f246ad7b1e622",
+    "content-hash": "020c0a450de715e5a4cbfb805dfdeac5",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -6084,7 +6084,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-06-11T13:41:17+00:00"
+            "time": "2026-06-11T13:41:17+00:00",
+            "published-time": "2026-06-11T13:44:08+00:00"
         },
         {
             "name": "opcodesio/mail-parser",
@@ -6137,7 +6138,8 @@
                 "issues": "https://github.com/opcodesio/mail-parser/issues",
                 "source": "https://github.com/opcodesio/mail-parser/tree/v0.2.4"
             },
-            "time": "2026-06-11T08:50:37+00:00"
+            "time": "2026-06-11T08:50:37+00:00",
+            "published-time": "2026-06-11T08:52:21+00:00"
         },
         {
             "name": "openspout/openspout",
