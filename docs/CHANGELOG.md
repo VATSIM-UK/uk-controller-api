@@ -1,5 +1,11 @@
 # UK Controller Plugin API Changelog
 
+## [6.68.18](https://github.com/VATSIM-UK/uk-controller-api/compare/6.68.17...6.68.18) (2026-12-03)
+
+### Bug Fixes
+
+* Add log viewer ([7772c85](https://github.com/VATSIM-UK/uk-controller-api/commit/7772c85810773b4e4c8210e4ea2af7cbc516078f))
+
 ## [6.68.17](https://github.com/VATSIM-UK/uk-controller-api/compare/6.68.16...6.68.17) (2026-11-21)
 
 ### Bug Fixes
