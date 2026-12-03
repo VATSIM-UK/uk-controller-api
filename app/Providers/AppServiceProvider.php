@@ -6,18 +6,22 @@ use App\Http\Livewire\CurrentStandRequest;
 use App\Http\Livewire\DepartureStandFinderForm;
 use App\Http\Livewire\RequestAStandForm;
 use App\Http\Livewire\StandPredictorForm;
+use App\Models\User\RoleKeys;
+use App\Models\User\User;
 use App\Services\SectorfileService;
 use App\SocialiteProviders\CoreProvider;
 use Bugsnag\BugsnagLaravel\Facades\Bugsnag;
 use Filament\Facades\Filament;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rule;
 use Laravel\Passport\Passport;
 use Laravel\Socialite\Contracts\Factory;
 use Livewire\Livewire;
+use Opcodes\LogViewer\Facades\LogViewer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -93,5 +97,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Hoppie ACARS must limit requests to 1 every 10+ seconds
         RateLimiter::for('hoppie', fn () => Limit::perMinute(5));
+
+        // Log Viewer is restricted to the web team, matching Horizon access.
+        Gate::define('viewLogViewer', function (User $user) {
+            return $user->hasRole(RoleKeys::WEB_TEAM);
+        });
+
+        LogViewer::auth(function ($request) {
+            return $request->user()?->hasRole(RoleKeys::WEB_TEAM) ?? false;
+        });
     }
 }
