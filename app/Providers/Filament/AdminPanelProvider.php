@@ -92,6 +92,12 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-book-open')
                     ->group('Developer')
                     ->sort(10),
+                NavigationItem::make('Log Viewer')
+                    ->url(fn () => route('log-viewer.index'))
+                    ->icon('heroicon-o-document-text')
+                    ->group('Developer')
+                    ->sort(20)
+                    ->visible(fn () => request()->user()?->can('viewLogViewer') ?? false),
             ])
             ->widgets([
                 MyRoles::class,
