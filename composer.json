@@ -33,7 +33,7 @@
         "mjaschen/phpgeo": "^6.0.5",
         "nesbot/carbon": "^3.15.1",
         "ohdearapp/ohdear-php-sdk": "^4.8.0",
-        "opcodesio/log-viewer": "^3.24",
+        "opcodesio/log-viewer": "^3.24.2",
         "predis/predis": "^3.7.1",
         "sentry/sentry-laravel": "^4.31.0",
         "spatie/laravel-activitylog": "^4.12.3",
