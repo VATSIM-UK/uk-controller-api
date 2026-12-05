@@ -22,10 +22,10 @@
     "postcss-import": "^17.0.1",
     "postcss-nesting": "^14.0.3",
     "semantic-release": "^25.0.9",
-    "swagger-ui-dist": "^5.35.1",
+    "swagger-ui-dist": "^5.36.0",
     "tailwindcss": "^4.3.5",
     "tippy.js": "^6.3.7",
-    "vite": "^8.3.8"
+    "vite": "^8.4.1"
   },
   "scripts": {
     "build": "vite build",
@@ -166,5 +166,5 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5"
   },
-  "packageManager": "yarn@4.18.1+sha512.b2e1e7524f654f2749d32b4ebcb4622473cb5bcbc485df2007e12a154e50162a4d795526768bc5f5b8f81717bfd79deb2472813d86fb5ae2eb551fa9c872b08f"
+  "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba"
 }
