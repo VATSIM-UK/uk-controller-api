@@ -499,14 +499,15 @@ class AirfieldResourceTest extends BaseFilamentTestCase
             ControllersRelationManager::class,
             ['ownerRecord' => Airfield::findOrFail(1), 'pageClass' => EditAirfield::class]
         )
-            ->callTableAction('attach', data: ['recordId' => 3, 'insert_after' => 1])
+            ->callTableAction('attach', data: ['recordId' => 4, 'insert_after' => 1])
             ->assertHasNoTableActionErrors();
 
         $this->assertEquals(
             [
                 'EGLL_S_TWR',
-                'LON_S_CTR',
+                'LON_C_CTR',
                 'EGLL_N_APP',
+                'LON_S_CTR',
             ],
             Airfield::findOrFail(1)
                 ->controllers
