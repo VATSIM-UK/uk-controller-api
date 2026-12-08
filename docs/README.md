@@ -17,7 +17,7 @@ The API is built on [Laravel Framework](https://laravel.com/) and uses [PHPUnit]
 
 ## System Requirements
 
-- PHP 8.1+
+- PHP 8.6+
 - MySQL 8.0
 
 # Local Deployment
