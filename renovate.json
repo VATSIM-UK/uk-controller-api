@@ -10,7 +10,7 @@
     "helpers:pinGitHubActionDigestsToSemver"
   ],
   "constraints": {
-    "php": "8.4"
+    "php": "8.6"
   },
   "minimumReleaseAge": "3 days",
   "enabledManagers": ["composer", "npm", "github-actions", "nvm", "dockerfile", "docker-compose", "devcontainer"],
@@ -66,7 +66,7 @@
       "allowedVersions": "<9"
     },
     {
-      "description": "No PHP minor/major bumps (image and composer require); 8.4 moves by hand",
+      "description": "No PHP minor/major bumps (image and composer require); 8.6 moves by hand",
       "matchDepNames": ["php"],
       "matchUpdateTypes": ["minor", "major"],
       "enabled": false
