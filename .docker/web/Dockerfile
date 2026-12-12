@@ -45,12 +45,14 @@ RUN git config --system --add safe.directory /var/www/ukcp \
     && git config --system push.autoSetupRemote true
 
 # Install Node at the same version used by .nvmrc / CI, plus global tools
-ARG NODE_VERSION=24.22.2
+ARG NODE_VERSION=26.14.0
 RUN npm install -g yarn
 RUN apt-get remove npm -y
 RUN yarn global add n
 RUN n "${NODE_VERSION}"
-RUN yarn global add cross-env
+# corepack is no longer bundled with Node 26+, but post-create.sh needs it to
+# activate the Yarn version pinned in package.json.
+RUN yarn global add cross-env corepack
 
 # Add user for laravel application and websockets
 RUN groupadd -g 1000 www
