@@ -1,5 +1,7 @@
 <?php
 
+use Pdo\Mysql;
+
 return [
 
     /*
@@ -48,9 +50,9 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) + [
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => ! in_array(env('APP_ENV'), ['local', 'testing']),
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => ! in_array(env('APP_ENV'), ['local', 'testing']),
             ] : [],
         ],
         'information_schema' => [
@@ -69,9 +71,9 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) + [
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => ! in_array(env('APP_ENV'), ['local', 'testing'], true),
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => ! in_array(env('APP_ENV'), ['local', 'testing'], true),
             ] : [],
         ],
         'mysql_analyze' => [
@@ -90,9 +92,9 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) + [
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => ! in_array(env('APP_ENV'), ['local', 'testing']),
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => ! in_array(env('APP_ENV'), ['local', 'testing']),
             ] : [],
         ],
     ],

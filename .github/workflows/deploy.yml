@@ -40,8 +40,8 @@ jobs:
           APPLICATION_ROOT: ${{ secrets.APPLICATION_ROOT }}
           RELEASE_DIRECTORY: ${{ secrets.APPLICATION_ROOT }}/releases/${{ env.COMMIT }}
           SHARED_DIRECTORY: ${{ secrets.APPLICATION_ROOT }}/shared
-          PHP_PATH: /usr/bin/php8.4
-          PHP_FPM_SERVICE: php8.4-fpm
+          PHP_PATH: /usr/bin/php8.6
+          PHP_FPM_SERVICE: php8.6-fpm
           VERSIONS_TO_KEEP: 5
 
       #
@@ -83,7 +83,7 @@ jobs:
       - name: Configure PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.6
           tools: v2
 
       # Add GitHub Auth to Composer
