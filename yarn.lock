@@ -4720,7 +4720,7 @@ __metadata:
     swagger-ui-dist: "npm:^5.36.0"
     tailwindcss: "npm:^4.3.5"
     tippy.js: "npm:^6.3.7"
-    vite: "npm:^8.4.1"
+    vite: "npm:^8.4.2"
   languageName: unknown
   linkType: soft
 
@@ -4837,7 +4837,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^8.4.1":
+"vite@npm:^8.4.2":
   version: 8.4.2
   resolution: "vite@npm:8.4.2"
   dependencies:
