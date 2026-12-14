@@ -211,20 +211,20 @@ jobs:
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  trigger-release:
-    name: Trigger Release
+  trigger-deploy:
+    name: Trigger Deploy
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       #
-      # RELEASE (main only)
+      # DEPLOY (main only)
       #
-      - name: Trigger release workflow
+      - name: Trigger deploy workflow
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
           token: ${{ secrets.PAT }}
-          event-type: release-trigger
+          event-type: deploy-trigger
 
   pr-number:
     name: Pull Request Number

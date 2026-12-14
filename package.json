@@ -1,6 +1,5 @@
 {
   "name": "uk-controller-api",
-  "version": "3.5.0",
   "description": "Central API for the UK Controller Plugin",
   "main": "tailwind.config.js",
   "directories": {
@@ -9,19 +8,12 @@
   },
   "type": "module",
   "devDependencies": {
-    "@semantic-release/changelog": "^7.0.0",
-    "@semantic-release/commit-analyzer": "^13.0.1",
-    "@semantic-release/git": "^11.0.1",
-    "@semantic-release/github": "^12.0.11",
-    "@semantic-release/release-notes-generator": "^14.1.1",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
-    "conventional-changelog-conventionalcommits": "^9.3.1",
     "laravel-vite-plugin": "^3.2.1",
     "lodash": "^4.18.1",
     "postcss-import": "^17.0.1",
     "postcss-nesting": "^14.0.3",
-    "semantic-release": "^25.0.9",
     "swagger-ui-dist": "^5.36.0",
     "tailwindcss": "^4.3.5",
     "tippy.js": "^6.3.7",
@@ -47,122 +39,6 @@
     "url": "https://github.com/VATSIM-UK/uk-controller-api/issues"
   },
   "homepage": "https://github.com/VATSIM-UK/uk-controller-api#readme",
-  "release": {
-    "repositoryUrl": "https://github.com/VATSIM-UK/uk-controller-api",
-    "branches": [
-      "main"
-    ],
-    "tagFormat": "${version}",
-    "plugins": [
-      [
-        "@semantic-release/commit-analyzer",
-        {
-          "preset": "angular",
-          "releaseRules": [
-            {
-              "type": "data",
-              "release": "patch"
-            },
-            {
-              "type": "chore",
-              "release": "patch"
-            }
-          ]
-        }
-      ],
-      [
-        "@semantic-release/release-notes-generator",
-        {
-          "preset": "conventionalcommits",
-          "presetConfig": {
-            "types": [
-              {
-                "type": "feat",
-                "section": "Features",
-                "hidden": false
-              },
-              {
-                "type": "fix",
-                "section": "Bug Fixes",
-                "hidden": false
-              },
-              {
-                "type": "perf",
-                "section": "Performance Improvements",
-                "hidden": false
-              },
-              {
-                "type": "revert",
-                "section": "Reverts",
-                "hidden": false
-              },
-              {
-                "type": "data",
-                "section": "Data Updates",
-                "hidden": false
-              },
-              {
-                "type": "chore",
-                "section": "Miscellaneous Chores",
-                "hidden": false
-              },
-              {
-                "type": "docs",
-                "section": "Documentation",
-                "hidden": false
-              },
-              {
-                "type": "style",
-                "section": "Styles",
-                "hidden": true
-              },
-              {
-                "type": "refactor",
-                "section": "Code Refactoring",
-                "hidden": true
-              },
-              {
-                "type": "test",
-                "section": "Tests",
-                "hidden": true
-              },
-              {
-                "type": "build",
-                "section": "Build System",
-                "hidden": true
-              },
-              {
-                "type": "ci",
-                "section": "Continuous Integration",
-                "hidden": true
-              }
-            ]
-          }
-        }
-      ],
-      [
-        "@semantic-release/changelog",
-        {
-          "changelogFile": "docs/CHANGELOG.md",
-          "changelogTitle": "# UK Controller Plugin API Changelog"
-        }
-      ],
-      [
-        "@semantic-release/github",
-        {
-          "releasedLabels": false
-        }
-      ],
-      [
-        "@semantic-release/git",
-        {
-          "assets": [
-            "docs/CHANGELOG.md"
-          ]
-        }
-      ]
-    ]
-  },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5"
   },
