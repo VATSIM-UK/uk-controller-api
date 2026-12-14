@@ -1,5 +1,7 @@
 # UK Controller Plugin API Changelog
 
+> **Inactive as of 2026-12-14.** This changelog is no longer maintained. Changes are deployed directly from `main`; see the commit history for recent changes.
+
 ## [6.68.18](https://github.com/VATSIM-UK/uk-controller-api/compare/6.68.17...6.68.18) (2026-12-03)
 
 ### Bug Fixes

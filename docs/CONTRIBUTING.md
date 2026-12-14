@@ -16,8 +16,6 @@ a pull request, please do the following:
 
 - The title of the PR should be the headline of what has been changed.
 - The body of the PR should give a detailed description of what you're changing.
-- **Add your changes to the CHANGELOG.md file** found at [CHANGELOG.md](CHANGELOG.md). This allows us to track what
-has changed and also give you credit for your hard work!
 - Features should be Pull Requested to the `develop` branch.
 - Everything else should be Pull Requested to the `master` branch.
 - Be prepared to answer questions about your Pull Request when it is reviewed.
@@ -34,8 +32,3 @@ parts of your code without loosing everything else.
 - All code written should be covered by automated tests. No exceptions. There is no definitive guide
 as to what kind of test you should write, but avoid mocking wherever possible.
 - The codebase follows the [PSR-1](https://www.php-fig.org/psr/psr-1/) and [PSR-2](https://www.php-fig.org/psr/psr-2/) coding standards.
-
-
-## Versioning
-
-This repository follows the [SemVer](https://semver.org/) versioning specification.
