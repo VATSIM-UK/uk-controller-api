@@ -19,10 +19,12 @@ class AcarsMessage extends Model
     protected $fillable = [
         'message',
         'successful',
+        'inbound',
     ];
 
     protected $casts = [
         'successful' => 'boolean',
+        'inbound' => 'boolean',
     ];
 
     public function prunable(): Builder

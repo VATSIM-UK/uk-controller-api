@@ -3,6 +3,7 @@
 namespace App\Acars\Hoppie;
 
 use App\Acars\Exception\AcarsRequestException;
+use App\Acars\Exception\CallsignInUseException;
 use App\BaseFunctionalTestCase;
 use App\Models\Acars\AcarsMessage;
 use Illuminate\Http\Client\ConnectionException;
@@ -150,5 +151,28 @@ class HoppieClientTest extends BaseFunctionalTestCase
         Http::fake([config('acars.hoppie.url') => Http::response('ok {}')]);
 
         $this->assertEquals(collect(), $this->client->ping('VATSIMUK', 'ALL-CALLSIGNS'));
+    }
+
+    public function testItThrowsCallsignInUseException()
+    {
+        Http::fake([config('acars.hoppie.url') => Http::response('error {callsign already in use}')]);
+
+        $this->expectException(CallsignInUseException::class);
+        $this->client->poll('EGLL');
+    }
+
+    public function testItThrowsGenericExceptionForOtherErrors()
+    {
+        Http::fake([config('acars.hoppie.url') => Http::response('error {illegal logon code}')]);
+
+        try {
+            $this->client->poll('EGLL');
+        } catch (AcarsRequestException $exception) {
+            $this->assertNotInstanceOf(CallsignInUseException::class, $exception);
+
+            return;
+        }
+
+        self::fail('Expected an AcarsRequestException but did not get one');
     }
 }

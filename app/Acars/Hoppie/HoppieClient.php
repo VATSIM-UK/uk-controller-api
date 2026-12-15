@@ -3,6 +3,7 @@
 namespace App\Acars\Hoppie;
 
 use App\Acars\Exception\AcarsRequestException;
+use App\Acars\Exception\CallsignInUseException;
 use App\Models\Acars\AcarsMessage;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Collection;
@@ -16,6 +17,8 @@ class HoppieClient
     private const TIMEOUT_SECONDS = 15;
 
     private const SERVER = 'SERVER';
+
+    private const CALLSIGN_IN_USE = 'callsign already in use';
 
     public function __construct(private readonly HoppieResponseParser $parser) {}
 
@@ -80,6 +83,10 @@ class HoppieClient
 
         if (! $successful) {
             $errorMessage = sprintf('Acars request failed, response: %s', $body);
+            if (str_contains(strtolower($this->parser->payload($body)), self::CALLSIGN_IN_USE)) {
+                throw new CallsignInUseException($errorMessage);
+            }
+
             Log::error($errorMessage);
             throw new AcarsRequestException($errorMessage);
         }
