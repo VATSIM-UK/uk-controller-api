@@ -98,6 +98,8 @@ class AppServiceProvider extends ServiceProvider
         // Hoppie ACARS must limit requests to 1 every 10+ seconds
         RateLimiter::for('hoppie', fn () => Limit::perMinute(5));
 
+        RateLimiter::for('hoppie-stations', fn () => Limit::perMinute(60));
+
         // Log Viewer is restricted to the web team, matching Horizon access.
         Gate::define('viewLogViewer', function (User $user) {
             return $user->hasRole(RoleKeys::WEB_TEAM);

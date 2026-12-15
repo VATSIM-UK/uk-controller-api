@@ -2,22 +2,19 @@
 
 namespace App\Acars\Provider;
 
-use App\Acars\Exception\AcarsRequestException;
+use App\Acars\Hoppie\HoppieClient;
 use App\Acars\Message\Telex\TelexMessageInterface;
 use App\Jobs\Acars\SendTelex;
-use App\Models\Acars\AcarsMessage;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class HoppieAcarsProvider implements AcarsProviderInterface
 {
     private const ONLINE_CALLSIGNS_CACHE_KEY = 'HOPPIE_ACARS_ONLINE_CALLSIGNS';
 
     private const VATUK_STATION_IDENTIFIER = 'VATSIMUK';
+
+    public function __construct(private readonly HoppieClient $client) {}
 
     /**
      * Dispatches a job to send a telex message. We dispatch a job because we need to avoid
@@ -38,7 +35,7 @@ class HoppieAcarsProvider implements AcarsProviderInterface
      */
     public function sendTelexMessage(TelexMessageInterface $message): void
     {
-        $this->makeRequest('telex', $message->getTarget(), $message->getBody());
+        $this->client->send(self::VATUK_STATION_IDENTIFIER, $message->getTarget(), 'telex', $message->getBody());
     }
 
     private function getOnlineCallsigns(): Collection
@@ -53,70 +50,7 @@ class HoppieAcarsProvider implements AcarsProviderInterface
     {
         Cache::forever(
             self::ONLINE_CALLSIGNS_CACHE_KEY,
-            $this->fetchOnlineCallsigns()
+            $this->client->ping(self::VATUK_STATION_IDENTIFIER, 'ALL-CALLSIGNS')
         );
-    }
-
-    private function makeRequest(string $messageType, string $target, string $data): Response
-    {
-        $message = $this->buildRequestBody($messageType, $target, $data);
-
-        return tap(
-            Http::asForm()->timeout(3)->post(
-                config('acars.hoppie.url'),
-                $message
-            ),
-            function (Response $response) use ($message) {
-                $success = $this->responseSuccessful($response);
-                $messageWithoutLogon = array_filter(
-                    $message,
-                    fn (string $key) => $key !== 'logon',
-                    ARRAY_FILTER_USE_KEY
-                );
-
-                AcarsMessage::create(
-                    [
-                        'message' => http_build_query($messageWithoutLogon),
-                        'successful' => $success,
-                    ]
-                );
-
-                if (! $success) {
-                    $errorMessage = sprintf('Acars request failed, response: %s', $response->body());
-                    Log::error($errorMessage);
-                    throw new AcarsRequestException($errorMessage);
-                }
-            }
-        );
-    }
-
-    private function buildRequestBody(string $messageType, string $target, string $data): array
-    {
-        return [
-            'logon' => config('acars.hoppie.login_code'),
-            'type' => $messageType,
-            'to' => $target,
-            'from' => self::VATUK_STATION_IDENTIFIER,
-            'packet' => $data,
-        ];
-    }
-
-    private function getResponseBody(Response $response): string
-    {
-        return Str::substr($response->body(), 4, -1);
-    }
-
-    private function responseSuccessful(Response $response): bool
-    {
-        return $response->successful() && Str::substr($response, 0, 2) === 'ok';
-    }
-
-    private function fetchOnlineCallsigns(): Collection
-    {
-        $responseBody = $this->getResponseBody(
-            $this->makeRequest('ping', self::VATUK_STATION_IDENTIFIER, 'ALL-CALLSIGNS')
-        );
-
-        return collect($responseBody === '' ? [] : explode(' ', $responseBody));
     }
 }
