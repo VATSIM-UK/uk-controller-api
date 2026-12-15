@@ -22,6 +22,7 @@ use App\Console\Commands\UpdateVatsimNetworkData;
 use App\Console\Commands\UserAdminCreate;
 use App\Console\Commands\UserCreate;
 use App\Console\Commands\WakeCategoriesImport;
+use App\Jobs\Acars\DispatchAcarsStationPolls;
 use App\Jobs\Acars\UpdateOnlineCallsigns;
 use Bugsnag\BugsnagLaravel\Commands\DeployCommand as BugsnagDeployCommand;
 use Bugsnag\BugsnagLaravel\OomBootstrapper;
@@ -93,6 +94,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('metars:update')->everyMinute();
         $schedule->command('database:check-table-updates')->everyMinute();
         $schedule->job(UpdateOnlineCallsigns::class)->everyTwoMinutes()->doNotMonitor();
+        $schedule->job(DispatchAcarsStationPolls::class)->everyMinute()->doNotMonitor();
 
         // Must stay last: the heartbeat proves the whole schedule ran.
         $schedule->command(ScheduleCheckHeartbeatCommand::class)
