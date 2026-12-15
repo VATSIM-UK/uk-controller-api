@@ -3,6 +3,7 @@
 namespace App\Listeners\Network;
 
 use App\BaseUnitTestCase;
+use App\Jobs\Acars\UpdateActiveAcarsStations;
 use App\Jobs\Network\IdentifyActiveControllerPositions;
 use Illuminate\Foundation\Bus\PendingChain;
 use Illuminate\Support\Facades\Bus;
@@ -24,6 +25,7 @@ class NetworkControllersUpdatedTest extends BaseUnitTestCase
         Bus::shouldReceive('chain')->with(
             [
                 new IdentifyActiveControllerPositions(),
+                new UpdateActiveAcarsStations(),
             ],
         )
             ->once()
