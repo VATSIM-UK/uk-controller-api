@@ -2,6 +2,7 @@
 
 namespace App\Listeners\Network;
 
+use App\Jobs\Acars\UpdateActiveAcarsStations;
 use App\Jobs\Network\IdentifyActiveControllerPositions;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -17,6 +18,7 @@ class NetworkControllersUpdated implements ShouldBeUnique, ShouldQueue
         Bus::chain(
             [
                 new IdentifyActiveControllerPositions,
+                new UpdateActiveAcarsStations,
             ]
         )->dispatch();
 
