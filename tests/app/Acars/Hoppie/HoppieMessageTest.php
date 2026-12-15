@@ -42,4 +42,39 @@ class HoppieMessageTest extends BaseUnitTestCase
     {
         $this->assertSame($expected, (new HoppieMessage('BAW123', $type, $packet))->isClearanceRequest());
     }
+
+    public static function logonRequestProvider(): array
+    {
+        return [
+            'cpdlc logon' => ['cpdlc', '/data2/1//Y/REQUEST LOGON', true],
+            'telex logon' => ['telex', 'LOGON', true],
+            'clearance request' => ['telex', 'REQUEST PREDEP CLEARANCE', false],
+            'progress' => ['progress', 'LOGON', false],
+        ];
+    }
+
+    #[DataProvider('logonRequestProvider')]
+    public function testItIdentifiesLogonRequests(string $type, string $packet, bool $expected)
+    {
+        $this->assertSame($expected, (new HoppieMessage('BAW123', $type, $packet))->isLogonRequest());
+    }
+
+    public static function acknowledgementProvider(): array
+    {
+        return [
+            'cpdlc wilco' => ['cpdlc', '/data2/2/1/N/WILCO', true],
+            'cpdlc roger' => ['cpdlc', '/data2/2/1/N/ROGER', true],
+            'telex rgr' => ['telex', 'RGR', true],
+            'telex accept' => ['telex', 'ACCEPT', true],
+            'unable' => ['cpdlc', '/data2/2/1/N/UNABLE', false],
+            'in word' => ['telex', 'WILCOX', false],
+            'progress' => ['progress', 'WILCO', false],
+        ];
+    }
+
+    #[DataProvider('acknowledgementProvider')]
+    public function testItIdentifiesAcknowledgements(string $type, string $packet, bool $expected)
+    {
+        $this->assertSame($expected, (new HoppieMessage('BAW123', $type, $packet))->isAcknowledgement());
+    }
 }

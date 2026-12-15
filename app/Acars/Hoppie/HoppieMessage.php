@@ -30,10 +30,24 @@ class HoppieMessage
         return $this->cpdlcPacket()?->text ?? $this->packet;
     }
 
+    public function isLogonRequest(): bool
+    {
+        return $this->matches('/\bLOGON\b/i');
+    }
+
     public function isClearanceRequest(): bool
     {
-        return ($this->isTelex() || $this->isCpdlc()) &&
-            ! preg_match('/\bLOGON\b/i', $this->text()) &&
-            preg_match('/\b(PREDEP|PDC|DCL)\b|\bREQ(UEST)?\b.*\b(CLEARANCE|CLR)\b/i', $this->text()) === 1;
+        return ! $this->isLogonRequest() &&
+            $this->matches('/\b(PREDEP|PDC|DCL)\b|\bREQ(UEST)?\b.*\b(CLEARANCE|CLR)\b/i');
+    }
+
+    public function isAcknowledgement(): bool
+    {
+        return $this->matches('/\b(WILCO|ROGER|RGR|ACCEPT)\b/i');
+    }
+
+    private function matches(string $pattern): bool
+    {
+        return ($this->isTelex() || $this->isCpdlc()) && preg_match($pattern, $this->text()) === 1;
     }
 }
