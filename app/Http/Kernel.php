@@ -13,6 +13,7 @@ use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\UserIsBanned;
 use App\Http\Middleware\UserIsDisabled;
 use App\Http\Middleware\UserLastLogin;
+use App\Http\Middleware\UserPluginVersion;
 use App\Http\Middleware\VatsimCid;
 use App\Providers\AuthServiceProvider;
 use Bugsnag\BugsnagLaravel\OomBootstrapper;
@@ -39,6 +40,7 @@ class Kernel extends HttpKernel
         MiddlewareKeys::USER_BANNED => UserIsBanned::class,
         MiddlewareKeys::USER_DISABLED => UserIsDisabled::class,
         MiddlewareKeys::USER_LASTLOGIN => UserLastLogin::class,
+        MiddlewareKeys::USER_PLUGIN_VERSION => UserPluginVersion::class,
         MiddlewareKeys::SCOPES => CheckToken::class,
         MiddlewareKeys::SCOPE => CheckTokenForAnyScope::class,
         MiddlewareKeys::VATSIM_CID => VatsimCid::class,
@@ -52,6 +54,7 @@ class Kernel extends HttpKernel
             MiddlewareKeys::USER_BANNED,
             MiddlewareKeys::USER_DISABLED,
             MiddlewareKeys::SCOPES.':'.AuthServiceProvider::SCOPE_USER,
+            MiddlewareKeys::USER_PLUGIN_VERSION,
         ],
         'admin.user' => [
             MiddlewareKeys::AUTH.':api',
