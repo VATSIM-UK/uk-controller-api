@@ -17,6 +17,7 @@ use App\Models\Acars\PdcRequest;
 use App\Models\Vatsim\NetworkControllerPosition;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Mockery;
 use Mockery\MockInterface;
 use util\Traits\WithNetworkController;
@@ -241,6 +242,24 @@ class PdcServiceTest extends BaseFunctionalTestCase
 
         $this->expectException(PdcActionNotAllowedException::class);
         $this->service->sendClearance($request, self::ACTIVE_USER_CID, self::CLEARANCE);
+    }
+
+    public function testItLogsWhenNonDeliveryControllerTriesToAct()
+    {
+        Log::spy();
+        $request = $this->request(['callsign' => 'BAW123']);
+        $this->setNetworkController(self::ACTIVE_USER_CID, 4);
+
+        try {
+            $this->service->standby($request, self::ACTIVE_USER_CID);
+        } catch (PdcActionNotAllowedException) {
+        }
+
+        Log::shouldHaveReceived('warning')->with(sprintf(
+            'User %d tried to act on PDC for BAW123 at %s but is not providing delivery',
+            self::ACTIVE_USER_CID,
+            $this->station->callsign
+        ));
     }
 
     public function testItRejectsClearanceForAcknowledgedRequest()

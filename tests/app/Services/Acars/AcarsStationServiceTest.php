@@ -13,6 +13,7 @@ use App\Models\Version\Version;
 use App\Models\Vatsim\NetworkControllerPosition;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 
 class AcarsStationServiceTest extends BaseFunctionalTestCase
 {
@@ -222,6 +223,34 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
             AcarsStationDeactivatedEvent::class,
             fn (AcarsStationDeactivatedEvent $event) => $event->station->is($station)
         );
+    }
+
+    public function testItLogsActivationWithTheDeliveryProvider()
+    {
+        Log::spy();
+        $user = User::factory()->create([
+            'plugin_version' => self::BETA_VERSION,
+            'plugin_version_updated_at' => Carbon::now(),
+        ]);
+        NetworkControllerPosition::factory()->withControllerPosition(1)->asUser($user)->create();
+
+        $this->service->updateActiveStations();
+
+        Log::shouldHaveReceived('info')->with(sprintf(
+            'ACARS station EGLL activated, delivery provided by %d on plugin %s',
+            $user->id,
+            self::BETA_VERSION
+        ));
+    }
+
+    public function testItLogsDeactivation()
+    {
+        Log::spy();
+        AcarsStation::factory()->active()->create(['airfield_id' => 1, 'callsign' => 'EGLL']);
+
+        $this->service->updateActiveStations();
+
+        Log::shouldHaveReceived('info')->with('ACARS station EGLL deactivated');
     }
 
     private function onlineController(

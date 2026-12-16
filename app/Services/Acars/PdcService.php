@@ -18,6 +18,7 @@ use App\Models\Acars\PdcRequest;
 use App\Models\Vatsim\NetworkControllerPosition;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PdcService
 {
@@ -57,6 +58,7 @@ class PdcService
             'clearance_message_id' => $messageId,
             'user_id' => $userId,
         ]);
+        Log::info(sprintf('PDC clearance sent to %s by %d', $this->describe($request), $userId));
     }
 
     /**
@@ -67,6 +69,7 @@ class PdcService
         $this->assertCanAct($request, $userId, [PdcStatus::Requested]);
         $this->send($request->station, $request->callsign, 'STANDBY', CpdlcResponseType::NotRequired);
         $this->update($request, ['status' => PdcStatus::Standby, 'user_id' => $userId]);
+        Log::info(sprintf('PDC standby sent to %s by %d', $this->describe($request), $userId));
     }
 
     /**
@@ -77,6 +80,7 @@ class PdcService
         $this->assertCanAct($request, $userId, PdcStatus::pending());
         $this->send($request->station, $request->callsign, 'UNABLE - CALL ON FREQ', CpdlcResponseType::Roger);
         $this->update($request, ['status' => PdcStatus::Voice, 'user_id' => $userId]);
+        Log::info(sprintf('PDC for %s reverted to voice by %d', $this->describe($request), $userId));
     }
 
     /**
@@ -148,6 +152,7 @@ class PdcService
             : $request = PdcRequest::create([...$attributes, 'acars_station_id' => $station->id, 'callsign' => $message->from]);
 
         event(new PdcRequestedEvent($request));
+        Log::info(sprintf('PDC request received from %s', $this->describe($request)));
 
         $this->trySend(
             $station,
@@ -164,10 +169,19 @@ class PdcService
             $request?->status !== PdcStatus::ClearanceSent ||
             ($replyTo !== null && $replyTo !== $request->clearance_message_id)
         ) {
+            Log::debug(sprintf(
+                'Ignoring PDC acknowledgement from %s at %s: status %s, reply to %s',
+                $message->from,
+                $station->callsign,
+                $request?->status->value ?? 'none',
+                $replyTo ?? 'none'
+            ));
+
             return;
         }
 
         $this->update($request, ['status' => PdcStatus::Acknowledged]);
+        Log::info(sprintf('PDC for %s acknowledged', $this->describe($request)));
         $this->trySend(
             $station,
             $message->from,
@@ -178,6 +192,11 @@ class PdcService
     private function assertCanAct(PdcRequest $request, int $userId, array $allowedStatuses): void
     {
         if (! $this->canAct($request, $userId)) {
+            Log::warning(sprintf(
+                'User %d tried to act on PDC for %s but is not providing delivery',
+                $userId,
+                $this->describe($request)
+            ));
             throw new PdcActionNotAllowedException('You must be providing delivery at this airfield');
         }
 
@@ -222,6 +241,12 @@ class PdcService
     {
         $request->update(['status' => PdcStatus::Expired]);
         event(new PdcClosedEvent($request));
+        Log::info(sprintf('PDC for %s expired', $this->describe($request)));
+    }
+
+    private function describe(PdcRequest $request): string
+    {
+        return sprintf('%s at %s', $request->callsign, $request->station->callsign);
     }
 
     private function send(
