@@ -60,6 +60,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
     protected $casts = [
         'send_stand_acars_messages' => 'boolean',
+        'plugin_version_updated_at' => 'datetime',
     ];
 
     /**
@@ -162,6 +163,8 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->dontLogIfAttributesChangedOnly(['last_login', 'last_login_ip', 'created_at', 'updated_at']);
+            ->dontLogIfAttributesChangedOnly(
+                ['last_login', 'last_login_ip', 'plugin_version', 'plugin_version_updated_at', 'created_at', 'updated_at']
+            );
     }
 }
