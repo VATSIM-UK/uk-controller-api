@@ -20,6 +20,8 @@ class MiddlewareKeys
 
     public const USER_LASTLOGIN = 'user.lastlogin';
 
+    public const USER_PLUGIN_VERSION = 'user.pluginversion';
+
     public const SCOPES = 'scopes';
 
     public const SCOPE = 'scope';
