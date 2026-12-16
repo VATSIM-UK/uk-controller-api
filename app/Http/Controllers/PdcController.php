@@ -44,12 +44,12 @@ class PdcController
     {
         try {
             $action();
-        } catch (PdcActionNotAllowedException $exception) {
-            return response()->json(['message' => $exception->getMessage()], 403);
-        } catch (PdcInvalidStatusException $exception) {
-            return response()->json(['message' => $exception->getMessage()], 409);
-        } catch (AcarsRequestException) {
-            return response()->json(['message' => 'Failed to send message via Hoppie'], 502);
+        } catch (PdcActionNotAllowedException|PdcInvalidStatusException|AcarsRequestException $exception) {
+            return match (true) {
+                $exception instanceof PdcActionNotAllowedException => response()->json(['message' => $exception->getMessage()], 403),
+                $exception instanceof PdcInvalidStatusException => response()->json(['message' => $exception->getMessage()], 409),
+                default => response()->json(['message' => 'Failed to send message via Hoppie'], 502),
+            };
         }
 
         return response()->json();

@@ -7,12 +7,19 @@ use App\Events\Acars\AcarsStationDeactivatedEvent;
 use App\Models\Acars\AcarsStation;
 use App\Models\Airfield\Airfield;
 use App\Models\Controller\ControllerPosition;
+use App\Models\User\User;
+use App\Models\Version\PluginReleaseChannel;
+use App\Models\Version\Version;
 use App\Models\Vatsim\NetworkControllerPosition;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
 
 class AcarsStationServiceTest extends BaseFunctionalTestCase
 {
+    private const BETA_VERSION = '3.0.0-beta.1';
+
+    private const STABLE_VERSION = '2.0.1';
+
     private AcarsStationService $service;
 
     public function setUp(): void
@@ -21,11 +28,15 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
         Carbon::setTestNow(Carbon::now()->startOfSecond());
         Event::fake([AcarsStationDeactivatedEvent::class]);
         $this->service = $this->app->make(AcarsStationService::class);
+        Version::create([
+            'version' => self::BETA_VERSION,
+            'plugin_release_channel_id' => PluginReleaseChannel::where('name', 'beta')->firstOrFail()->id,
+        ]);
     }
 
     public function testItCreatesAndActivatesStationWhenAirfieldControllerOnline()
     {
-        NetworkControllerPosition::factory()->withControllerPosition(1)->create();
+        $this->onlineController(1);
 
         $this->service->updateActiveStations();
 
@@ -38,7 +49,7 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
     public function testItActivatesExistingStationWhenAirfieldControllerOnline()
     {
         $station = AcarsStation::factory()->create(['airfield_id' => 1]);
-        NetworkControllerPosition::factory()->withControllerPosition(1)->create();
+        $this->onlineController(1);
 
         $this->service->updateActiveStations();
 
@@ -50,7 +61,7 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
 
     public function testItActivatesStationWhenTopDownControllerOnline()
     {
-        NetworkControllerPosition::factory()->withControllerPosition(3)->create();
+        $this->onlineController(3);
 
         $this->service->updateActiveStations();
 
@@ -61,7 +72,7 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
     {
         $delivery = ControllerPosition::factory()->create(['callsign' => 'EGKR_DEL']);
         Airfield::findOrFail(3)->controllers()->attach($delivery->id, ['order' => 1]);
-        NetworkControllerPosition::factory()->withControllerPosition($delivery)->create();
+        $this->onlineController($delivery);
 
         $this->service->updateActiveStations();
 
@@ -82,7 +93,7 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
     {
         $nextPoll = Carbon::now()->addSeconds(30);
         $station = AcarsStation::factory()->active()->create(['airfield_id' => 1, 'next_poll_at' => $nextPoll]);
-        NetworkControllerPosition::factory()->withControllerPosition(1)->create();
+        $this->onlineController(1);
 
         $this->service->updateActiveStations();
 
@@ -95,7 +106,7 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
     public function testItDeactivatesStationWhenNoCoveringControllerOnline()
     {
         $station = AcarsStation::factory()->active()->create(['airfield_id' => 1]);
-        NetworkControllerPosition::factory()->withControllerPosition(4)->create();
+        $this->onlineController(4);
 
         $this->service->updateActiveStations();
 
@@ -121,7 +132,7 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
     {
         $birmingham = AcarsStation::factory()->active()->create(['airfield_id' => 2]);
         $kingsRoad = AcarsStation::factory()->create(['airfield_id' => 3]);
-        NetworkControllerPosition::factory()->withControllerPosition(2)->create();
+        $this->onlineController(2);
 
         $this->service->updateActiveStations();
 
@@ -133,5 +144,95 @@ class AcarsStationServiceTest extends BaseFunctionalTestCase
             AcarsStationDeactivatedEvent::class,
             fn (AcarsStationDeactivatedEvent $event) => $event->station->is($birmingham)
         );
+    }
+
+    public function testItDoesntActivateStationWhenDeliveryProviderOnStablePlugin()
+    {
+        $this->onlineController(1, self::STABLE_VERSION);
+
+        $this->service->updateActiveStations();
+
+        $this->assertFalse(AcarsStation::where('airfield_id', 1)->exists());
+    }
+
+    public function testItDoesntActivateStationWhenDeliveryProviderPluginVersionIsStale()
+    {
+        $this->onlineController(1, self::BETA_VERSION, Carbon::now()->subMinutes(6));
+
+        $this->service->updateActiveStations();
+
+        $this->assertFalse(AcarsStation::where('airfield_id', 1)->exists());
+    }
+
+    public function testItDoesntActivateStationWhenDeliveryProviderHasNoUser()
+    {
+        NetworkControllerPosition::factory()->withControllerPosition(1)->create();
+
+        $this->service->updateActiveStations();
+
+        $this->assertFalse(AcarsStation::where('airfield_id', 1)->exists());
+    }
+
+    public function testItOnlyChecksTheLowestOnlineControllerInTheTopDown()
+    {
+        $this->onlineController(1, self::STABLE_VERSION);
+        $this->onlineController(3);
+
+        $this->service->updateActiveStations();
+
+        $this->assertFalse(AcarsStation::where('airfield_id', 1)->exists());
+    }
+
+    public function testItActivatesWhenLowestControllerOnBetaAndHigherOnStable()
+    {
+        $this->onlineController(1);
+        $this->onlineController(3, self::STABLE_VERSION);
+
+        $this->service->updateActiveStations();
+
+        $this->assertTrue(AcarsStation::where('airfield_id', 1)->sole()->active);
+    }
+
+    public function testItDeactivatesStationWhenDeliveryProviderNotOnBetaPlugin()
+    {
+        $station = AcarsStation::factory()->active()->create(['airfield_id' => 1]);
+        $this->onlineController(1, self::STABLE_VERSION);
+
+        $this->service->updateActiveStations();
+
+        $this->assertFalse($station->refresh()->active);
+        Event::assertDispatched(AcarsStationDeactivatedEvent::class);
+    }
+
+    public function testItDeactivatesStationWhenStableDeliveryLogsOnBelowBetaTower()
+    {
+        $delivery = ControllerPosition::factory()->create(['callsign' => 'EGLL_DEL']);
+        Airfield::findOrFail(1)->controllers()->attach($delivery->id, ['order' => 0]);
+        $station = AcarsStation::factory()->active()->create(['airfield_id' => 1]);
+        $this->onlineController(1);
+
+        $this->service->updateActiveStations();
+        $this->assertTrue($station->refresh()->active);
+
+        $this->onlineController($delivery, self::STABLE_VERSION);
+        $this->service->updateActiveStations();
+
+        $this->assertFalse($station->refresh()->active);
+        Event::assertDispatched(
+            AcarsStationDeactivatedEvent::class,
+            fn (AcarsStationDeactivatedEvent $event) => $event->station->is($station)
+        );
+    }
+
+    private function onlineController(
+        int|ControllerPosition $position,
+        string $version = self::BETA_VERSION,
+        ?Carbon $versionUpdatedAt = null
+    ): void {
+        $user = User::factory()->create([
+            'plugin_version' => $version,
+            'plugin_version_updated_at' => $versionUpdatedAt ?? Carbon::now(),
+        ]);
+        NetworkControllerPosition::factory()->withControllerPosition($position)->asUser($user)->create();
     }
 }

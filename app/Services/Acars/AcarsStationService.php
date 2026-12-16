@@ -5,14 +5,20 @@ namespace App\Services\Acars;
 use App\Events\Acars\AcarsStationDeactivatedEvent;
 use App\Models\Acars\AcarsStation;
 use App\Models\Airfield\Airfield;
+use App\Models\Version\Version;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AcarsStationService
 {
+    private const PDC_RELEASE_CHANNEL = 'beta';
+
+    private const PLUGIN_VERSION_MAX_AGE_MINUTES = 5;
+
     /**
-     * A station is active whilst any online controller has its airfield in their top-down.
-     * Stations are created the first time their airfield is covered.
+     * A station is active whilst the controller providing delivery (lowest online in the top-down)
+     * runs a beta plugin. Stations are created the first time their airfield is covered.
      */
     public function updateActiveStations(): void
     {
@@ -31,6 +37,10 @@ class AcarsStationService
 
     private function coveredAirfields(): Collection
     {
+        $pdcVersions = Version::whereRelation('pluginReleaseChannel', 'name', self::PDC_RELEASE_CHANNEL)
+            ->pluck('version');
+        $freshSince = Carbon::now()->subMinutes(self::PLUGIN_VERSION_MAX_AGE_MINUTES);
+
         return DB::table('top_downs')
             ->join(
                 'network_controller_positions',
@@ -38,8 +48,13 @@ class AcarsStationService
                 '=',
                 'top_downs.controller_position_id'
             )
-            ->distinct()
-            ->pluck('top_downs.airfield_id');
+            ->leftJoin('user', 'user.id', '=', 'network_controller_positions.cid')
+            ->orderBy('top_downs.order')
+            ->get(['top_downs.airfield_id', 'user.plugin_version', 'user.plugin_version_updated_at'])
+            ->unique('airfield_id')
+            ->filter(fn (object $provider) => $pdcVersions->contains($provider->plugin_version) &&
+                Carbon::parse($provider->plugin_version_updated_at)->gte($freshSince))
+            ->pluck('airfield_id');
     }
 
     private function deactivateStations(Collection $stations): void
