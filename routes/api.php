@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MissedApproachController;
+use App\Http\Controllers\PdcController;
 use App\Http\Controllers\PluginLogController;
 use App\Http\Controllers\PrenoteMessageController;
 use App\Http\Middleware\MiddlewareKeys;
@@ -120,6 +121,18 @@ Route::middleware('api')
                                 [MissedApproachController::class, 'acknowledge']
                             )
                                 ->middleware(MiddlewareKeys::CONTROLLING_LIVE);
+                        });
+
+                        // Pre-departure clearances
+                        Route::prefix('pdc')->controller(PdcController::class)->group(function () {
+                            Route::get('', 'index');
+                            Route::prefix('{pdcRequest}')
+                                ->middleware(MiddlewareKeys::CONTROLLING_LIVE)
+                                ->group(function () {
+                                    Route::post('clearance', 'clearance');
+                                    Route::post('standby', 'standby');
+                                    Route::post('voice', 'voice');
+                                });
                         });
                     }
                 );

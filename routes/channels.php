@@ -26,3 +26,7 @@ Broadcast::channel('departure-releases', function (User $user) {
 Broadcast::channel('stand-assignments', function (User $user) {
     return $user->exists();
 });
+
+Broadcast::channel('pdc-requests', function (User $user) {
+    return $user->exists();
+});
