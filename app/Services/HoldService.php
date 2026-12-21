@@ -10,6 +10,7 @@ use App\Models\Hold\Hold;
 use App\Models\Navigation\Navaid;
 use App\Models\Vatsim\NetworkAircraft;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Location\Distance\Haversine;
@@ -65,8 +66,12 @@ class HoldService
             $assignmentsToRemove = AssignedHold::with('aircraft', 'navaid')->get()
                 ->filter(
                     function (AssignedHold $hold) {
-                        return ($hold->aircraft->groundspeed === 0 && $hold->aircraft->altitude < 1000) ||
-                            $hold->aircraft->latLong->getDistance($hold->navaid->coordinate, new Haversine) > 55000;
+                        $aircraft = $hold->aircraft;
+                        $isOnGround = $aircraft->on_ground ??
+                            ($aircraft->groundspeed === 0 && $aircraft->altitude < 1000);
+
+                        return $isOnGround ||
+                            $aircraft->latLong->getDistance($hold->navaid->coordinate, new Haversine) > 55000;
                     }
                 );
 
@@ -162,16 +167,27 @@ class HoldService
 
     private function getAircraftEligibleForProximityHolding(): Collection
     {
-        return NetworkAircraft::where('groundspeed', '>=', 50)
-            ->where('altitude', '>=', 1000)
-            ->get();
+        return NetworkAircraft::where(function (Builder $subquery) {
+            $subquery->where('network_aircraft.on_ground', false)
+                ->orWhere(function (Builder $query) {
+                    $query->whereNull('network_aircraft.on_ground')
+                        ->where('network_aircraft.groundspeed', '>=', 50)
+                        ->where('network_aircraft.altitude', '>=', 1000);
+                });
+        })->get();
     }
 
     private function removeLandedAircraftFromProximityHolds(): void
     {
         NetworkAircraft::whereHas('proximityNavaids')
-            ->where('groundspeed', '<', 50)
-            ->where('altitude', '<', 1000)
+            ->where(function (Builder $subquery) {
+                $subquery->where('network_aircraft.on_ground', true)
+                    ->orWhere(function (Builder $query) {
+                        $query->whereNull('network_aircraft.on_ground')
+                            ->where('network_aircraft.groundspeed', '<', 50)
+                            ->where('network_aircraft.altitude', '<', 1000);
+                    });
+            })
             ->get()
             ->each(function (NetworkAircraft $aircraft) {
                 $aircraft->proximityNavaids->each(

@@ -429,6 +429,103 @@ class StandOccupationServiceTest extends BaseFunctionalTestCase
         $this->assertFalse($aircraft->hasLanded());
     }
 
+    public function testHasLandedUsesReportedOnGroundState()
+    {
+        $aircraft = NetworkAircraftService::createOrUpdateNetworkAircraft(
+            'BAW221',
+            [
+                'planned_destairport' => 'EGLL',
+                'latitude' => 51.47187222,
+                'longitude' => -0.48601389,
+                'groundspeed' => 250,
+                'on_ground' => true,
+            ]
+        );
+
+        $this->assertTrue($aircraft->hasLanded());
+
+        $aircraft = NetworkAircraftService::createOrUpdateNetworkAircraft(
+            'BAW222',
+            [
+                'planned_destairport' => 'EGLL',
+                'latitude' => 51.47187222,
+                'longitude' => -0.48601389,
+                'groundspeed' => 10,
+                'on_ground' => false,
+            ]
+        );
+
+        $this->assertFalse($aircraft->hasLanded());
+    }
+
+    public function testItUsesReportedOnGroundStateToOccupyStands()
+    {
+        NetworkAircraftService::createOrUpdateNetworkAircraft(
+            'RYR787',
+            [
+                'latitude' => 51.47187222,
+                'longitude' => -0.48601389,
+                'groundspeed' => 10,
+                'altitude' => 0,
+                'on_ground' => true,
+            ]
+        );
+
+        $this->service->setOccupiedStands();
+        $this->assertDatabaseHas(
+            'aircraft_stand',
+            [
+                'callsign' => 'RYR787',
+                'stand_id' => 2,
+            ]
+        );
+    }
+
+    public function testItDoesntOccupyStandsIfReportedAirborne()
+    {
+        NetworkAircraftService::createOrUpdateNetworkAircraft(
+            'RYR787',
+            [
+                'latitude' => 51.47187222,
+                'longitude' => -0.48601389,
+                'groundspeed' => 0,
+                'altitude' => 0,
+                'on_ground' => false,
+            ]
+        );
+
+        $this->service->setOccupiedStands();
+        $this->assertDatabaseMissing(
+            'aircraft_stand',
+            [
+                'callsign' => 'RYR787',
+            ]
+        );
+    }
+
+    public function testItRemovesOccupiedStandIfReportedAirborne()
+    {
+        $aircraft = NetworkAircraftService::createOrUpdateNetworkAircraft(
+            'RYR787',
+            [
+                'latitude' => 51.47187222,
+                'longitude' => -0.48601389,
+                'groundspeed' => 0,
+                'altitude' => 0,
+                'on_ground' => false,
+            ]
+        );
+        $aircraft->occupiedStand()->sync([1]);
+
+        $this->service->setOccupiedStands();
+        $this->assertDatabaseMissing(
+            'aircraft_stand',
+            [
+                'callsign' => 'RYR787',
+            ]
+        );
+    }
+
     private function addStandAssignment(string $callsign, int $standId): StandAssignment
     {
         NetworkAircraftService::createPlaceholderAircraft($callsign);

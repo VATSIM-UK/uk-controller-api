@@ -56,8 +56,14 @@ class StandOccupationService
         return NetworkAircraft::with('occupiedStand')
             ->whereHas('occupiedStand')
             ->where(function (Builder $subquery) {
-                $subquery->where('groundspeed', '>', self::MAX_OCCUPANCY_SPEED)
-                    ->orWhere('altitude', '>', self::MAX_OCCUPANCY_ALTITUDE);
+                $subquery->where('network_aircraft.on_ground', false)
+                    ->orWhere(function (Builder $query) {
+                        $query->whereNull('network_aircraft.on_ground')
+                            ->where(function (Builder $query) {
+                                $query->where('network_aircraft.groundspeed', '>', self::MAX_OCCUPANCY_SPEED)
+                                    ->orWhere('network_aircraft.altitude', '>', self::MAX_OCCUPANCY_ALTITUDE);
+                            });
+                    });
             })
             ->get();
     }
@@ -81,9 +87,13 @@ class StandOccupationService
                     ->orWhereNull('aircraft_stand.latitude');
             })
             ->where(function (Builder $subquery) {
-                // They are not moving
-                $subquery->where('groundspeed', '<=', self::MAX_OCCUPANCY_SPEED)
-                    ->where('altitude', '<=', self::MAX_OCCUPANCY_ALTITUDE);
+                // They are not moving, or the pilot client tells us they're on the ground.
+                $subquery->where('network_aircraft.on_ground', true)
+                    ->orWhere(function (Builder $query) {
+                        $query->whereNull('network_aircraft.on_ground')
+                            ->where('network_aircraft.groundspeed', '<=', self::MAX_OCCUPANCY_SPEED)
+                            ->where('network_aircraft.altitude', '<=', self::MAX_OCCUPANCY_ALTITUDE);
+                    });
             })
             ->select('network_aircraft.*')
             ->get();

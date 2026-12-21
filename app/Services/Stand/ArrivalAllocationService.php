@@ -10,6 +10,7 @@ use App\Models\Stand\StandAssignment;
 use App\Models\Vatsim\NetworkAircraft;
 use App\Services\LocationService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Location\Distance\Haversine;
 
@@ -119,6 +120,10 @@ class ArrivalAllocationService
             ->whereRaw('network_aircraft.planned_destairport <> network_aircraft.planned_depairport')
             ->where('aircraft.allocate_stands', '<>', 0)
             ->where('network_aircraft.groundspeed', '>', 0)
+            ->where(function (Builder $subquery) {
+                $subquery->where('network_aircraft.on_ground', false)
+                    ->orWhereNull('network_aircraft.on_ground');
+            })
             ->whereNull('stand_assignments.callsign')
             ->seenSince(Carbon::now()->subMinutes(self::ASSIGN_STAND_IF_SEEN_WITHIN_MINUTES))
             ->select('network_aircraft.*')
