@@ -162,6 +162,32 @@ class NetworkAircraftServiceTest extends BaseFunctionalTestCase
         );
     }
 
+    public function testItMapsOnGroundFromDataFeed()
+    {
+        Event::fake();
+        $this->pilotData = [
+            $this->getPilotData('VIR25A', true, onGround: true),
+            $this->getPilotData('RYR824', true, onGround: false),
+        ];
+        $this->fakeNetworkDataReturn();
+        $this->service->updateNetworkData();
+
+        $this->assertDatabaseHas(
+            'network_aircraft',
+            array_merge(
+                $this->getTransformedPilotData('VIR25A', onGround: true),
+                ['on_ground' => true]
+            )
+        );
+        $this->assertDatabaseHas(
+            'network_aircraft',
+            array_merge(
+                $this->getTransformedPilotData('RYR824', onGround: false),
+                ['on_ground' => false]
+            )
+        );
+    }
+
     public function testItDoesntAddAtcFromDataFeed()
     {
         Event::fake();
@@ -364,6 +390,7 @@ class NetworkAircraftServiceTest extends BaseFunctionalTestCase
         float $longitude = null,
         string $transponder = null,
         string $aircraftType = 'B738',
+        ?bool $onGround = null,
     ): array {
         return [
             'callsign' => $callsign,
@@ -372,6 +399,7 @@ class NetworkAircraftServiceTest extends BaseFunctionalTestCase
             'longitude' => $longitude ?? -6.21,
             'altitude' => 35123,
             'groundspeed' => 123,
+            'on_ground' => $onGround,
             'transponder' => $transponder ?? '0457',
             'flight_plan' => $hasFlightplan
             ? [
@@ -392,9 +420,10 @@ class NetworkAircraftServiceTest extends BaseFunctionalTestCase
         string $callsign,
         bool $hasFlightplan = true,
         string $transponder = null,
-        string $aircraftType = 'B738'
+        string $aircraftType = 'B738',
+        ?bool $onGround = null,
     ): array {
-        $pilot = $this->getPilotData($callsign, $hasFlightplan, null, null, $transponder, $aircraftType);
+        $pilot = $this->getPilotData($callsign, $hasFlightplan, null, null, $transponder, $aircraftType, $onGround);
         $baseData = [
             'callsign' => $pilot['callsign'],
             'cid' => $pilot['cid'],
@@ -402,6 +431,7 @@ class NetworkAircraftServiceTest extends BaseFunctionalTestCase
             'longitude' => $pilot['longitude'],
             'altitude' => $pilot['altitude'],
             'groundspeed' => $pilot['groundspeed'],
+            'on_ground' => $pilot['on_ground'],
             'transponder' => Str::padLeft($pilot['transponder'], '0', 4),
         ];
 

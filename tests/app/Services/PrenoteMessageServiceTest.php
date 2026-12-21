@@ -334,4 +334,19 @@ class PrenoteMessageServiceTest extends BaseFunctionalTestCase
             }
         );
     }
+
+    public function testItUsesOnGroundToCancelMessagesForAirborneAircraft()
+    {
+        Event::fake();
+        $aircraftAirborne = NetworkAircraft::factory()->create(['groundspeed' => 0, 'altitude' => 0, 'on_ground' => false]);
+        $aircraftOnGround = NetworkAircraft::factory()->create(['groundspeed' => 50, 'altitude' => 1000, 'on_ground' => true]);
+
+        $prenoteAirborne = PrenoteMessage::factory()->create(['callsign' => $aircraftAirborne->callsign]);
+        $prenoteOnGround = PrenoteMessage::factory()->create(['callsign' => $aircraftOnGround->callsign]);
+
+        $this->service->cancelMessagesForAirborneAircraft();
+
+        $this->assertSoftDeleted('prenote_messages', ['id' => $prenoteAirborne->id]);
+        $this->assertNotSoftDeleted('prenote_messages', ['id' => $prenoteOnGround->id]);
+    }
 }

@@ -30,6 +30,7 @@ class NetworkDataServiceTest extends BaseFunctionalTestCase
                     'longitude' => 45,
                     'altitude' => 3000,
                     'groundspeed' => 300,
+                    'on_ground' => true,
                     'transponder' => '1234',
                     'flight_plan' => [
                         'aircraft' => 'B738',
@@ -46,6 +47,7 @@ class NetworkDataServiceTest extends BaseFunctionalTestCase
                     'longitude' => 45,
                     'altitude' => 3000,
                     'groundspeed' => 300,
+                    'on_ground' => null,
                     'transponder' => '1234',
                     'flight_plan' => null,
                 ],
@@ -231,6 +233,22 @@ class NetworkDataServiceTest extends BaseFunctionalTestCase
                                 'flight_rules' => 'I',
                                 'route' => 'DCT BKY',
                             ],
+                        ]
+                    ]
+                ]
+            ],
+            'On ground invalid' => [
+                [
+                    'pilots' => [
+                        [
+                            'callsign' => 'BAW123',
+                            'latitude' => 34,
+                            'longitude' => 45,
+                            'altitude' => 3000,
+                            'groundspeed' => 300,
+                            'on_ground' => 'abc',
+                            'transponder' => '1234',
+                            'flight_plan' => null,
                         ]
                     ]
                 ]
@@ -533,6 +551,28 @@ class NetworkDataServiceTest extends BaseFunctionalTestCase
                             'cid' => 'abc',
                             'callsign' => 'LON_S_CTR',
                             'frequency' => 129.420,
+                        ]
+                    ],
+                ],
+            ],
+            'Cid is zero' => [
+                [
+                    'controllers' => [
+                        [
+                            'cid' => 0,
+                            'callsign' => 'LON_S_CTR',
+                            'frequency' => 129.420,
+                        ]
+                    ],
+                ],
+            ],
+            'Frequency is null' => [
+                [
+                    'controllers' => [
+                        [
+                            'cid' => 1,
+                            'callsign' => 'LON_S_CTR',
+                            'frequency' => null,
                         ]
                     ],
                 ],
