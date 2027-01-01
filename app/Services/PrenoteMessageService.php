@@ -11,6 +11,7 @@ use App\Exceptions\Prenote\PrenoteCancellationNotAllowedException;
 use App\Helpers\Prenote\CreatePrenoteMessageData;
 use App\Models\Prenote\PrenoteMessage;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class PrenoteMessageService
 {
@@ -71,8 +72,14 @@ class PrenoteMessageService
     {
         $messagesToProcess = PrenoteMessage::query()
             ->join('network_aircraft', 'network_aircraft.callsign', '=', 'prenote_messages.callsign')
-            ->where('network_aircraft.groundspeed', '>=', 50)
-            ->where('network_aircraft.altitude', '>=', 1000)
+            ->where(function (Builder $subquery) {
+                $subquery->where('network_aircraft.on_ground', false)
+                    ->orWhere(function (Builder $query) {
+                        $query->whereNull('network_aircraft.on_ground')
+                            ->where('network_aircraft.groundspeed', '>=', 50)
+                            ->where('network_aircraft.altitude', '>=', 1000);
+                    });
+            })
             ->select('prenote_messages.*')
             ->get();
 

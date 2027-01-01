@@ -92,7 +92,7 @@ class NetworkAircraftService
     }
 
     /**
-     * Formats a pilot from the V3 datafeed.
+     * Formats a pilot from the datafeed.
      */
     private function formatPilot(array $pilot): array
     {
@@ -105,6 +105,7 @@ class NetworkAircraftService
             'longitude' => $pilot['longitude'],
             'altitude' => $pilot['altitude'],
             'groundspeed' => $pilot['groundspeed'],
+            'on_ground' => $pilot['on_ground'] ?? null,
             'transponder' => $pilot['transponder'],
             'planned_aircraft' => $this->getFlightplanDataElement($pilot, 'aircraft'),
             'planned_aircraft_short' => $shortAircraftCode,

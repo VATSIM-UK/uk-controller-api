@@ -474,4 +474,19 @@ class DepartureReleaseServiceTest extends BaseFunctionalTestCase
             }
         );
     }
+
+    public function testItUsesOnGroundToCancelRequestsForAirborneAircraft()
+    {
+        Event::fake();
+        $aircraftAirborne = NetworkAircraft::factory()->create(['groundspeed' => 0, 'altitude' => 0, 'on_ground' => false]);
+        $aircraftOnGround = NetworkAircraft::factory()->create(['groundspeed' => 50, 'altitude' => 1000, 'on_ground' => true]);
+
+        $releaseAirborne = DepartureReleaseRequest::factory()->create(['callsign' => $aircraftAirborne->callsign]);
+        $releaseOnGround = DepartureReleaseRequest::factory()->create(['callsign' => $aircraftOnGround->callsign]);
+
+        $this->service->cancelReleasesForAirborneAircraft();
+
+        $this->assertSoftDeleted('departure_release_requests', ['id' => $releaseAirborne->id]);
+        $this->assertNotSoftDeleted('departure_release_requests', ['id' => $releaseOnGround->id]);
+    }
 }

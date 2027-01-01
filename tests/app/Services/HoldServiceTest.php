@@ -399,4 +399,65 @@ class HoldServiceTest extends BaseFunctionalTestCase
             ]
         );
     }
+
+    public function testItUsesReportedAirborneStateForProximityHolds()
+    {
+        Navaid::where('id', '<>', 1)->delete();
+        NetworkAircraft::where('callsign', 'BAW123')->update(
+            [
+                'groundspeed' => 30,
+                'altitude' => 300,
+                'on_ground' => false,
+                'latitude' => 50.9850000,
+                'longitude' => -0.1916667,
+            ]
+        );
+
+        $this->holdService->checkAircraftHoldProximity();
+
+        $this->assertDatabaseCount(
+            'navaid_network_aircraft',
+            1
+        );
+    }
+
+    public function testItUsesReportedOnGroundStateToRemoveProximityHolds()
+    {
+        Navaid::where('id', '<>', 1)->delete();
+        NetworkAircraft::where('callsign', 'BAW123')->update(
+            [
+                'groundspeed' => 335,
+                'altitude' => 7241,
+                'on_ground' => true,
+                'latitude' => 50.9850000,
+                'longitude' => -0.1916667,
+            ]
+        );
+        DB::table('navaid_network_aircraft')->insert(
+            ['navaid_id' => 1, 'callsign' => 'BAW123', 'entered_at' => Carbon::now()->subHour()->toDateTimeString()]
+        );
+
+        $this->holdService->checkAircraftHoldProximity();
+
+        $this->assertDatabaseCount(
+            'navaid_network_aircraft',
+            0
+        );
+    }
+
+    public function testItUsesReportedAirborneStateForStaleAssignments()
+    {
+        NetworkAircraft::where('callsign', 'BAW123')->update(
+            [
+                'groundspeed' => 0,
+                'altitude' => 999,
+                'on_ground' => false,
+                'latitude' => 50.9850000,
+                'longitude' => -0.1916667,
+            ]
+        );
+
+        $this->holdService->removeStaleAssignments();
+        $this->assertTrue(AssignedHold::where('callsign', 'BAW123')->exists());
+    }
 }

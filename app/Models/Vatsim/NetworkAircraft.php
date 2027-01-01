@@ -43,6 +43,7 @@ class NetworkAircraft extends Model
         'longitude',
         'altitude',
         'groundspeed',
+        'on_ground',
         'planned_aircraft',
         'planned_aircraft_short',
         'planned_depairport',
@@ -60,6 +61,7 @@ class NetworkAircraft extends Model
         'cid' => 'integer',
         'latitude' => 'float',
         'longitude' => 'float',
+        'on_ground' => 'boolean',
         'transponder_last_updated_at' => 'datetime',
     ];
 
@@ -184,10 +186,13 @@ class NetworkAircraft extends Model
         return $distanceToAirfieldInNm <= $thresholdNauticalMiles;
     }
 
+    public function isOnGround(): bool
+    {
+        return $this->on_ground ?? $this->groundspeed < 50;
+    }
+
     public function hasLanded(): bool
     {
-        $isOnGround = $this->groundspeed < 50;
-
-        return $isOnGround && $this->isNearDestination();
+        return $this->isOnGround() && $this->isNearDestination();
     }
 }

@@ -82,6 +82,7 @@ class NetworkDataService
                 ],
                 'altitude' => 'required|integer',
                 'groundspeed' => 'required|integer',
+                'on_ground' => 'nullable|boolean',
                 'transponder' => [
                     'required',
                     new SqauwkCode,
@@ -111,7 +112,7 @@ class NetworkDataService
                     new VatsimCallsign,
                 ],
                 'frequency' => 'required|numeric|min:100|max:200',
-                'cid' => 'integer|required',
+                'cid' => 'integer|required|min:1',
             ]
         );
     }

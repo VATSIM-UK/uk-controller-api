@@ -12,6 +12,7 @@ use App\Exceptions\Release\Departure\DepartureReleaseDecisionNotAllowedException
 use App\Models\Release\Departure\DepartureReleaseRequest;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 class DepartureReleaseService
 {
@@ -132,8 +133,14 @@ class DepartureReleaseService
     {
         $requestsToProcess = DepartureReleaseRequest::query()
             ->join('network_aircraft', 'network_aircraft.callsign', '=', 'departure_release_requests.callsign')
-            ->where('network_aircraft.groundspeed', '>=', 50)
-            ->where('network_aircraft.altitude', '>=', 1000)
+            ->where(function (Builder $subquery) {
+                $subquery->where('network_aircraft.on_ground', false)
+                    ->orWhere(function (Builder $query) {
+                        $query->whereNull('network_aircraft.on_ground')
+                            ->where('network_aircraft.groundspeed', '>=', 50)
+                            ->where('network_aircraft.altitude', '>=', 1000);
+                    });
+            })
             ->select('departure_release_requests.*')
             ->get();
 

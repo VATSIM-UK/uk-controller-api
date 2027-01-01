@@ -45,6 +45,52 @@ class NetworkMetadataServiceTest extends BaseFunctionalTestCase
         $this->assertMetadataRequest();
     }
 
+    public function testItDownloadsV4AndV3NetworkDataUrls()
+    {
+        $this->fakeMetadataRequest(
+            [
+                'data' => [
+                    'v4' => [
+                        'https://vatsim-v4.net'
+                    ],
+                    'v3' => [
+                        'https://vatsim-v3.net'
+                    ],
+                ],
+            ]
+        );
+
+        $this->assertEquals(
+            [
+                4 => 'https://vatsim-v4.net',
+                3 => 'https://vatsim-v3.net',
+            ],
+            $this->service->getNetworkDataUrls()
+        );
+        $this->assertMetadataRequest();
+    }
+
+    public function testItDefaultsToTheV4DatafeedWhenMetadataDoesNotProvideOne()
+    {
+        $this->fakeMetadataRequest(
+            [
+                'data' => [
+                    'v3' => [
+                        'https://vatsim-v3.net'
+                    ],
+                ],
+            ]
+        );
+
+        $this->assertEquals(
+            [
+                4 => 'https://data-dev.vatsim.net/v4/vatsim-data',
+                3 => 'https://vatsim-v3.net',
+            ],
+            $this->service->getNetworkDataUrls()
+        );
+    }
+
     public function testItCachesNetworkMetadata()
     {
         $this->fakeMetadataRequest(
@@ -134,6 +180,28 @@ class NetworkMetadataServiceTest extends BaseFunctionalTestCase
                 [
                     'data' => [
                         'v3' => []
+                    ],
+                ],
+            ],
+            'Data v4 is not array' => [
+                [
+                    'data' => [
+                        'v3' => [
+                            'https://vatsim.net',
+                        ],
+                        'v4' => '',
+                    ],
+                ],
+            ],
+            'Data v4 URL is not URL' => [
+                [
+                    'data' => [
+                        'v3' => [
+                            'https://vatsim.net',
+                        ],
+                        'v4' => [
+                            'not-a-url',
+                        ],
                     ],
                 ],
             ],

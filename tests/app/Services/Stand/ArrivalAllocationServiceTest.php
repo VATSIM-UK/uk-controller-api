@@ -346,6 +346,30 @@ class ArrivalAllocationServiceTest extends BaseFunctionalTestCase
         Event::assertNotDispatched(StandAssignedEvent::class);
     }
 
+    public function testItDoesntAllocateStandIfAircraftIsOnGround()
+    {
+        NetworkAircraftService::createOrUpdateNetworkAircraft(
+            'BMI221',
+            [
+                'cid' => 1234,
+                'planned_aircraft' => 'B738',
+                'planned_aircraft_short' => 'B738',
+                'planned_destairport' => 'EGLL',
+                'planned_depairport' => 'LFPG',
+                'groundspeed' => 150,
+                'on_ground' => true,
+                'latitude' => 51.487202,
+                'longitude' => -0.466667,
+                'airline_id' => $this->bmi->id,
+                'aircraft_id' => 1,
+            ]
+        );
+
+        $this->service->allocateStandsAtArrivalAirfields();
+        $this->assertFalse(StandAssignment::where('callsign', 'BMI221')->exists());
+        Event::assertNotDispatched(StandAssignedEvent::class);
+    }
+
     public function testItDoesntPerformAllocationIfNoStandAllocated()
     {
         // Delete all the stands so there's nothing to allocate
