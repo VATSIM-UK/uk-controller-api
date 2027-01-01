@@ -66,9 +66,8 @@
       "allowedVersions": "<9"
     },
     {
-      "description": "No PHP minor/major bumps (image and composer require); 8.6 moves by hand",
+      "description": "No PHP bumps (image and composer require); 8.6 moves by hand",
       "matchDepNames": ["php"],
-      "matchUpdateTypes": ["minor", "major"],
       "enabled": false
     },
     {
